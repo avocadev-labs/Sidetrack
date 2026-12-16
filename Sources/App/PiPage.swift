@@ -4,7 +4,11 @@ import WebKit
 /// The Pi's own web page, with the dialogs and file pickers a browser would give it.
 @MainActor
 final class PiPage: NSObject, WKUIDelegate, WKNavigationDelegate {
+  private static let retryDelay = Duration.seconds(3)
+
   let view = WKWebView(frame: .zero)
+  private var wanted = false
+  private var retry: Task<Void, Never>?
 
   override init() {
     super.init()
@@ -13,13 +17,40 @@ final class PiPage: NSObject, WKUIDelegate, WKNavigationDelegate {
   }
 
   func load() {
+    wanted = true
+    retry?.cancel()
     view.load(
       URLRequest(
         url: PiAddress.page, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 8))
   }
 
   /// Leaves the page, so a closed window puts no load on the Pi.
-  func unload() { view.loadHTMLString("", baseURL: nil) }
+  func unload() {
+    wanted = false
+    retry?.cancel()
+    view.loadHTMLString("", baseURL: nil)
+  }
+
+  func webView(
+    _ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!,
+    withError error: any Error
+  ) {
+    // A newer load replacing this one is not a failure.
+    if (error as? URLError)?.code != .cancelled { loadAgainSoon() }
+  }
+
+  func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { loadAgainSoon() }
+
+  /// The Pi can answer status checks a moment before it can serve its page; a blank window would stay blank.
+  private func loadAgainSoon() {
+    guard wanted else { return }
+    retry?.cancel()
+    retry = Task { [weak self] in
+      try? await Task.sleep(for: Self.retryDelay)
+      guard !Task.isCancelled else { return }
+      self?.load()
+    }
+  }
 
   func webView(
     _ webView: WKWebView, decidePolicyFor action: WKNavigationAction

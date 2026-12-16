@@ -1,6 +1,6 @@
 # SIDETRACK for Mac
 
-Menu bar app (Swift, no Xcode project) that opens the SIDETRACK Pi's web page when the Pi connects.
+Background app (Swift, no Xcode project) that opens the SIDETRACK Pi's web page when the Pi connects.
 
 | Task | Command |
 |---|---|
@@ -10,6 +10,6 @@ Menu bar app (Swift, no Xcode project) that opens the SIDETRACK Pi's web page wh
 | Land a branch | `./scripts/land.sh <branch>` |
 
 - `Sources/Core`: reading the Pi's state, deciding connected or not. No UI imports; the tests compile it directly.
-- `Sources/App`: `PiMonitor` polls, `MainWindow`, `PiPage` and `StatusMenu` show.
+- `Sources/App`: `PiMonitor` polls, `MainWindow` and `PiPage` show.
 - The page itself belongs to the Pi (`octatrack-sidecar`, `sidetrack-web`); change it there, not here.
 - The app only reads `/api/state`; it never changes the Pi by itself.

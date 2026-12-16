@@ -33,11 +33,11 @@ echo "built $APP"
 
 if [[ ${1:-} == --install ]]; then
   INSTALL_DIR=${INSTALL_DIR:-/Applications/Avocado/Hardware Companions}
-  pkill -x SIDETRACK || true
   # Copied next to the old app first, so a failed copy never leaves the Mac without one.
   STAGED="$INSTALL_DIR/.SIDETRACK.new.app"
   rm -rf "$STAGED"
   ditto "$APP" "$STAGED"
+  pkill -x SIDETRACK || true
   rm -rf "$INSTALL_DIR/SIDETRACK.app"
   mv "$STAGED" "$INSTALL_DIR/SIDETRACK.app"
   echo "installed $INSTALL_DIR/SIDETRACK.app"

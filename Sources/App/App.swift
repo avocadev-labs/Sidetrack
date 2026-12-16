@@ -3,9 +3,11 @@ import AppKit
 @main
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+  /// Sent by the SIDETRACK key in Octatrack.app, so the window shows even while the Pi is missing.
+  private static let openWindowArgument = "--open-window"
+
   private let monitor = PiMonitor()
   private let window = MainWindow()
-  private lazy var statusMenu = StatusMenu { [weak self] in self?.window.open() }
 
   static func main() {
     let app = NSApplication.shared
@@ -16,14 +18,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   }
 
   func applicationDidFinishLaunching(_ notification: Notification) {
-    NSApp.mainMenu = MainMenu.make(reload: #selector(reload), target: self)
-    statusMenu.show(nil)
+    NSApp.mainMenu = MainMenu.make(
+      reload: #selector(reload), toggleOpensOnConnect: #selector(toggleOpensOnConnect(_:)),
+      target: self)
     Settings.addLoginItemOnce()
     monitor.onUpdate = { [weak self] in self?.update(after: $0) }
     monitor.start()
+    if CommandLine.arguments.contains(Self.openWindowArgument) { window.open() }
   }
 
-  /// Opening the app again, while it waits in the menu bar, shows its window.
+  /// Opening the app again, while it waits out of sight, shows its window.
   func applicationShouldHandleReopen(_ app: NSApplication, hasVisibleWindows: Bool) -> Bool {
     window.open()
     return false
@@ -31,9 +35,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
   private func update(after change: ConnectionTracker.Change?) {
     window.show(monitor.status)
-    statusMenu.show(monitor.status)
     if change == .connected && Settings.opensOnConnect { window.open() }
   }
 
   @objc private func reload() { window.reload() }
+
+  @objc private func toggleOpensOnConnect(_ sender: NSMenuItem) {
+    Settings.opensOnConnect.toggle()
+    sender.state = Settings.opensOnConnect ? .on : .off
+  }
 }
