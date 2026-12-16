@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dorefraim-dev/AvocadoSync/main/docs/avocado.schema.json",
+  "id": "sidetrack",
+  "name": "SIDETRACK",
+  "type": "application",
+  "summary": "Opens the SIDETRACK Pi's page when the Pi is connected.",
+  "bundleIdentifier": "com.avocadev.sidetrack",
+  "repository": "avocadev-labs/Sidetrack",
+  "platforms": ["macOS"],
+  "minimumMacOS": "14.0",
+  "architectures": ["arm64"],
+  "tags": ["HARDWARE COMPANION"],
+  "components": [{ "kind": "app", "path": "SIDETRACK.app", "destination": "/Applications" }],
+  "build": { "command": "./build.sh", "products": ["build/SIDETRACK.app"] }
+}
